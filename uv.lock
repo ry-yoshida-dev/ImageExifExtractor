@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-06T02:46:12.939247Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -107,7 +107,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main#3a187821ab668dd8b6325dd988848410b1d0ccd3" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git#e0e0776c6c95d7200548c8bfbc0db3591ffa3ab9" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -141,11 +141,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
     { name = "numpy" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pillow-heif", marker = "extra == 'heif'", specifier = ">=0.18" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=main" },
+    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git" },
 ]
 provides-extras = ["heif"]
 

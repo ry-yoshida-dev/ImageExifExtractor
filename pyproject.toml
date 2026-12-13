@@ -18,10 +18,10 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git@main",
+    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git",
     "numpy",
     "pillow>=11.0",
-    "units @ git+https://github.com/ry-yoshida-dev/Units.git@main",
+    "units @ git+https://github.com/ry-yoshida-dev/Units.git",
 ]
 
 [project.urls]
