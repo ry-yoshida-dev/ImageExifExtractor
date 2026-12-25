@@ -5,7 +5,7 @@ from pathlib import Path
 
 from geo_coordinate import Bearing, GeoCoordinate
 
-from ..xmp import DroneAttitude, DroneAttitudeReader, XmpPacket
+from ..xmp import DroneAttitude, DroneAttitudeReader, RtkAccuracy, RtkAccuracyReader, XmpPacket
 from .gps import GpsBearingKind, GpsBearingReader, GpsCoordinateReader
 from .summaries import CameraInfo, CaptureSettings, Orientation
 from .tags import ExifEntry, ExifIFD, ExifJsonConverter, ExifValue, JsonValue
@@ -239,6 +239,24 @@ class ExifMetadata:
             If a drone property is present but not a finite number.
         """
         return None if self.xmp is None else DroneAttitudeReader.from_packet(self.xmp)
+
+    @cached_property
+    def rtk_accuracy(self) -> RtkAccuracy | None:
+        """
+        Accuracy of the position of an RTK drone's photo, as DJI records it in XMP.
+
+        Returns
+        -------
+        RtkAccuracy | None
+            The standard deviations and solution status, or None when the image carries
+            no XMP or no RTK standard deviations.
+
+        Raises
+        ------
+        ValueError
+            If an RTK property is present but malformed.
+        """
+        return None if self.xmp is None else RtkAccuracyReader.from_packet(self.xmp)
 
     def gps_bearing(self, kind: GpsBearingKind) -> Bearing | None:
         """

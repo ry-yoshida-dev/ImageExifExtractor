@@ -4,7 +4,7 @@
 
 ImageExifExtractor (`image_exif_extractor`) is a Python package for extracting Exif metadata from image files.
 `ExifExtractor` reads the Exif block from the file header, without decoding pixels, into an immutable `ExifMetadata` of typed `ExifEntry` items.
-`ExifMetadata` also interprets the common fields: camera, capture settings, GPS location (as a [GeoCoordinate](https://github.com/ry-yoshida-dev/GeoCoordinate)), direction and orientation, and reads the height and gimbal angles DJI drones record in XMP.
+`ExifMetadata` also interprets the common fields: camera, capture settings, GPS location (as a [GeoCoordinate](https://github.com/ry-yoshida-dev/GeoCoordinate)), direction and orientation, and reads the height, gimbal angles and RTK accuracy DJI drones record in XMP.
 `ExifWriter` writes the location, direction and time of capture back into JPEG files without re-encoding them.
 
 ## Installation

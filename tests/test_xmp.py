@@ -6,7 +6,7 @@ import pytest
 from geo_coordinate import NorthReference
 from PIL import Image, PngImagePlugin
 
-from image_exif_extractor import ExifExtractor, XmpPacket
+from image_exif_extractor import ExifExtractor, RtkAccuracyReader, XmpPacket
 
 DJI_ATTRIBUTES: Final[str] = (
     '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
@@ -109,3 +109,45 @@ class TestDroneAttitude:
 
         assert attitude is not None
         assert attitude.gimbal_yaw.degree == pytest.approx([272.7])
+
+
+DJI_RTK: Final[str] = (
+    '<rdf:Description xmlns:drone-dji="http://www.dji.com/drone-dji/1.0/" '
+    + 'drone-dji:RtkFlag="50" drone-dji:RtkStdLon="0.01234" '
+    + 'drone-dji:RtkStdLat="0.01567" drone-dji:RtkStdHgt="0.02890"/>'
+)
+
+
+class TestRtkAccuracy:
+    def test_reads_the_rtk_accuracy_of_a_dji_photo(self, tmp_path: Path) -> None:
+        path = tmp_path / "DJI_0004.JPG"
+        buffer = io.BytesIO()
+        Image.new("RGB", (8, 8)).save(buffer, format="JPEG", xmp=DJI_RTK.encode())
+        path.write_bytes(buffer.getvalue())
+
+        accuracy = ExifExtractor().extract(path).rtk_accuracy
+
+        assert accuracy is not None
+        assert accuracy.north_sigma.meter == pytest.approx([0.01567])
+        assert accuracy.east_sigma.meter == pytest.approx([0.01234])
+        assert accuracy.height_sigma.meter == pytest.approx([0.0289])
+        assert accuracy.flag == 50
+        assert accuracy.is_fixed
+
+    def test_reads_photos_without_rtk_as_none(self) -> None:
+        assert RtkAccuracyReader.from_packet(XmpPacket(text=DJI_ATTRIBUTES)) is None
+
+    def test_reads_a_float_solution_without_a_flag(self) -> None:
+        packet = XmpPacket(text=DJI_RTK.replace('drone-dji:RtkFlag="50" ', ""))
+
+        accuracy = RtkAccuracyReader.from_packet(packet)
+
+        assert accuracy is not None
+        assert accuracy.flag is None
+        assert not accuracy.is_fixed
+
+    def test_rejects_malformed_values(self) -> None:
+        with pytest.raises(ValueError, match="negative"):
+            RtkAccuracyReader.from_packet(XmpPacket(text=DJI_RTK.replace("0.01234", "-1")))
+        with pytest.raises(ValueError, match="integer"):
+            RtkAccuracyReader.from_packet(XmpPacket(text=DJI_RTK.replace('"50"', '"50.5"')))
