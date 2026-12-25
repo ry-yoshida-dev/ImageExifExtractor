@@ -181,6 +181,18 @@ class TestExifMetadata:
         with pytest.raises(ValueError, match="stripped"):
             GpsMapDatum(text=" WGS-84")
 
+    @pytest.mark.parametrize("value", [b"WGS-84\x00", "WGS-84\x00\x00"])
+    def test_reads_a_map_datum_stored_as_bytes_or_padded(self, value: str | bytes) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"), entries=(ExifEntry(ExifIFD.GPS, GPS.GPSMapDatum, value),)
+        )
+
+        datum = metadata.gps_map_datum
+
+        assert datum is not None
+        assert datum.text == "WGS-84"
+        assert datum.geodetic_crs is GeodeticCrs.WGS84
+
     def test_reads_altitude_without_reference_as_above_sea_level(self) -> None:
         metadata = ExifMetadata(
             path=Path("image.jpg"),

@@ -216,15 +216,32 @@ class ExifMetadata:
         """
         Geodetic datum the GPS coordinates are recorded on, as `GPSMapDatum` names it.
 
+        Writers that store the tag as bytes rather than ASCII text are read too, and
+        the NUL padding some writers leave is dropped.
+
         Returns
         -------
         GpsMapDatum | None
             The datum, or None when the tag is absent or blank.
+
+        Raises
+        ------
+        TypeError
+            If the tag holds neither text nor bytes.
         """
-        text = self.find_text(ExifIFD.GPS, GPS.GPSMapDatum)
-        if text is None or not text.strip():
-            return None
-        return GpsMapDatum(text=text.strip())
+        match self.find_value(ExifIFD.GPS, GPS.GPSMapDatum):
+            case None:
+                return None
+            case str() as recorded:
+                text = recorded
+            case bytes() as recorded:
+                text = recorded.decode("utf-8", errors="replace")
+            case value:
+                raise TypeError(
+                    f"Tag GPSMapDatum holds {type(value).__name__}, expected str or bytes"
+                )
+        stripped = text.replace("\x00", "").strip()
+        return GpsMapDatum(text=stripped) if stripped else None
 
     @cached_property
     def image_direction(self) -> Bearing | None:
