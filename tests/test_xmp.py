@@ -37,6 +37,19 @@ class TestXmpPacket:
 
         assert packet.find_number("drone-dji:RelativeAltitude") == pytest.approx(-2.5)
 
+    def test_reads_properties_under_any_prefix_of_their_namespace(self) -> None:
+        packet = XmpPacket(
+            text=DJI_ATTRIBUTES.replace("xmlns:drone-dji", "xmlns:dji").replace(
+                "drone-dji:", "dji:"
+            )
+        )
+        undeclared = XmpPacket(text='<rdf:Description drone-dji:RelativeAltitude="1.5"/>')
+
+        assert packet.find_number("drone-dji:RelativeAltitude") == pytest.approx(60.1)
+        assert packet.find_number("dji:GimbalPitchDegree") == pytest.approx(-90.0)
+        assert undeclared.find_number("drone-dji:RelativeAltitude") == pytest.approx(1.5)
+        assert XmpPacket(text=DJI_ATTRIBUTES).find_text("other:RelativeAltitude") is None
+
     def test_reads_absent_properties_as_none(self) -> None:
         assert XmpPacket(text=DJI_ATTRIBUTES).find_number("drone-dji:Missing") is None
 
