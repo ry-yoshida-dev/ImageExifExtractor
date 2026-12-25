@@ -13,7 +13,7 @@ exclude-newer-span = "P7D"
 [[package]]
 name = "array-type"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main#9000dfb88da405c2bff976895afdfff6a76096b4" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -115,7 +115,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main#c1f64537b9e265cfe62a89d643d3414570ffdcff" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#9875c47e989c569247acace0510b49994d0b9dac" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -149,11 +149,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=main" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring" },
     { name = "numpy" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pillow-heif", marker = "extra == 'heif'", specifier = ">=0.18" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=main" },
+    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring" },
 ]
 provides-extras = ["heif"]
 
@@ -717,7 +717,7 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#a0bc7aab29850175234246c9fd988ff4ee57c25f" }
+source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#746b067dd27e5e3291d41fac26ef30f8fa4bc28d" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
