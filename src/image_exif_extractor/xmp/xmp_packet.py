@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Final
 
 QUALIFIED_NAME_PATTERN: Final[str] = r"[A-Za-z_][\w.-]*:[A-Za-z_][\w.-]*"
+DECIMAL_PATTERN: Final[str] = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?"
 
 
 @dataclass(frozen=True)
@@ -91,8 +92,8 @@ class XmpPacket:
         Returns
         -------
         float | None
-            The number, with an explicit `+` sign allowed, or None when the property
-            is absent.
+            The number, written in decimal with an optional sign and exponent, or None
+            when the property is absent.
 
         Raises
         ------
@@ -102,10 +103,9 @@ class XmpPacket:
         text = self.find_text(qualified_name)
         if text is None:
             return None
-        try:
-            number = float(text)
-        except ValueError as error:
-            raise ValueError(f"{qualified_name} is not a number: {text!r}") from error
+        if re.fullmatch(DECIMAL_PATTERN, text) is None:
+            raise ValueError(f"{qualified_name} is not a number: {text!r}")
+        number = float(text)
         if not math.isfinite(number):
             raise ValueError(f"{qualified_name} is not finite: {text!r}")
         return number

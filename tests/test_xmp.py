@@ -45,6 +45,11 @@ class TestXmpPacket:
 
         with pytest.raises(ValueError, match="not a number"):
             packet.find_number("a:b")
+        for text in ("nan", "1_000", "+"):
+            with pytest.raises(ValueError, match="not a number"):
+                XmpPacket(text=f'<rdf:Description a:b="{text}"/>').find_number("a:b")
+        with pytest.raises(ValueError, match="not finite"):
+            XmpPacket(text='<rdf:Description a:b="1e999"/>').find_number("a:b")
 
     def test_rejects_invalid_names(self) -> None:
         with pytest.raises(ValueError, match="Invalid qualified name"):
