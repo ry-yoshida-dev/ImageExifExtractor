@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+import numpy as np
 from units import Length
 
 FIXED_FLAG: Final[int] = 50
@@ -20,7 +21,8 @@ class RtkAccuracy:
     Attributes
     ----------
     north_sigma : Length
-        The standard deviation of the latitude, as a distance to the north.
+        The standard deviation of the latitude, as a distance to the north; like the
+        other two, positive and finite.
     east_sigma : Length
         The standard deviation of the longitude, as a distance to the east.
     height_sigma : Length
@@ -34,6 +36,15 @@ class RtkAccuracy:
     east_sigma: Length
     height_sigma: Length
     flag: int | None
+
+    def __post_init__(self) -> None:
+        for name, sigma in (
+            ("north_sigma", self.north_sigma),
+            ("east_sigma", self.east_sigma),
+            ("height_sigma", self.height_sigma),
+        ):
+            if not (np.all(np.isfinite(sigma.value)) and np.all(sigma.value > 0.0)):
+                raise ValueError(f"{name} must be positive and finite: {sigma.value}")
 
     @property
     def is_fixed(self) -> bool:

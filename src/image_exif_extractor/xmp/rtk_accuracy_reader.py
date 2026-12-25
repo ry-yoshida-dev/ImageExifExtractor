@@ -20,6 +20,7 @@ class RtkAccuracyReader:
 
     DJI RTK aircraft record `drone-dji:RtkStdLat`, `RtkStdLon` and `RtkStdHgt` as
     standard deviations in meters and `drone-dji:RtkFlag` as the status of the solution.
+    A standard deviation of zero, which no solution has, means none was estimated.
     """
 
     @staticmethod
@@ -36,7 +37,7 @@ class RtkAccuracyReader:
         -------
         RtkAccuracy | None
             The accuracy, or None when any of the three standard deviations is not
-            recorded.
+            recorded or is zero.
 
         Raises
         ------
@@ -53,6 +54,8 @@ class RtkAccuracyReader:
             raise ValueError(
                 f"RTK standard deviations must not be negative: {north}, {east}, {height}"
             )
+        if min(north, east, height) == 0.0:
+            return None
         flag = packet.find_number(RTK_FLAG)
         if flag is not None and not flag.is_integer():
             raise ValueError(f"{RTK_FLAG} is not an integer: {flag}")

@@ -2,11 +2,13 @@ import io
 from pathlib import Path
 from typing import Final
 
+import numpy as np
 import pytest
 from geo_coordinate import NorthReference
 from PIL import Image, PngImagePlugin
+from units import Length, LengthUnit
 
-from image_exif_extractor import ExifExtractor, RtkAccuracyReader, XmpPacket
+from image_exif_extractor import ExifExtractor, RtkAccuracy, RtkAccuracyReader, XmpPacket
 
 DJI_ATTRIBUTES: Final[str] = (
     '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
@@ -163,6 +165,22 @@ class TestRtkAccuracy:
         assert accuracy is not None
         assert accuracy.flag is None
         assert not accuracy.is_fixed
+
+    def test_reads_zero_standard_deviations_as_none(self) -> None:
+        packet = XmpPacket(text=DJI_RTK.replace("0.01567", "0.00000").replace('"50"', '"0"'))
+
+        assert RtkAccuracyReader.from_packet(packet) is None
+
+    def test_rejects_standard_deviations_that_are_not_positive(self) -> None:
+        positive = Length(value=np.array([0.02]), unit=LengthUnit.M)
+        for value in (0.0, np.inf):
+            with pytest.raises(ValueError, match="positive"):
+                RtkAccuracy(
+                    north_sigma=positive,
+                    east_sigma=positive,
+                    height_sigma=Length(value=np.array([value]), unit=LengthUnit.M),
+                    flag=50,
+                )
 
     def test_rejects_malformed_values(self) -> None:
         with pytest.raises(ValueError, match="negative"):
