@@ -152,6 +152,11 @@ class TestExifMetadata:
             ("TOKYO", GeodeticCrs.TOKYO),
             ("JGD2011", GeodeticCrs.JGD2011),
             ("jgd-2000", GeodeticCrs.JGD2000),
+            ("WGS 1984", GeodeticCrs.WGS84),
+            ("World Geodetic System 1984", GeodeticCrs.WGS84),
+            ("EPSG:4326", GeodeticCrs.WGS84),
+            ("epsg:6668", GeodeticCrs.JGD2011),
+            ("EPSG:4269", None),
             ("NAD83", None),
         ],
     )

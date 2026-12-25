@@ -28,17 +28,18 @@ class GpsMapDatum:
     @property
     def geodetic_crs(self) -> GeodeticCrs | None:
         """
-        Return the datum the text names, ignoring case, spaces, hyphens and underscores.
+        Return the datum the text names, ignoring case and anything but letters and digits.
 
         Returns
         -------
         GeodeticCrs | None
-            WGS 84 for `WGS-84` and its spellings, the Tokyo Datum for `TOKYO`, JGD2000
-            or JGD2011 for their names, and None for any other text.
+            WGS 84 for `WGS-84`, `WGS 1984`, `World Geodetic System 1984` and their
+            spellings, the Tokyo Datum for `TOKYO`, JGD2000 or JGD2011 for their names,
+            the datum of an EPSG code such as `EPSG:4326`, and None for any other text.
         """
         key = "".join(character for character in self.text.upper() if character.isalnum())
         match key:
-            case "WGS84":
+            case "WGS84" | "WGS1984" | "WORLDGEODETICSYSTEM1984":
                 return GeodeticCrs.WGS84
             case "TOKYO" | "TOKYODATUM":
                 return GeodeticCrs.TOKYO
@@ -46,5 +47,7 @@ class GpsMapDatum:
                 return GeodeticCrs.JGD2000
             case "JGD2011":
                 return GeodeticCrs.JGD2011
+            case _ if key.startswith("EPSG") and key[4:].isdecimal():
+                return next((crs for crs in GeodeticCrs if crs.epsg == int(key[4:])), None)
             case _:
                 return None
