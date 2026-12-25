@@ -4,9 +4,10 @@ from functools import cached_property
 from pathlib import Path
 
 from geo_coordinate import Bearing, GeoCoordinate
+from PIL.ExifTags import GPS
 
 from ..xmp import DroneAttitude, DroneAttitudeReader, RtkAccuracy, RtkAccuracyReader, XmpPacket
-from .gps import GpsBearingKind, GpsBearingReader, GpsCoordinateReader
+from .gps import GpsBearingKind, GpsBearingReader, GpsCoordinateReader, GpsMapDatum
 from .summaries import CameraInfo, CaptureSettings, Orientation
 from .tags import ExifEntry, ExifIFD, ExifJsonConverter, ExifValue, JsonValue
 
@@ -209,6 +210,21 @@ class ExifMetadata:
             A single coordinate, or None when the image carries no usable location.
         """
         return GpsCoordinateReader.from_metadata(self)
+
+    @cached_property
+    def gps_map_datum(self) -> GpsMapDatum | None:
+        """
+        Geodetic datum the GPS coordinates are recorded on, as `GPSMapDatum` names it.
+
+        Returns
+        -------
+        GpsMapDatum | None
+            The datum, or None when the tag is absent or blank.
+        """
+        text = self.find_text(ExifIFD.GPS, GPS.GPSMapDatum)
+        if text is None or not text.strip():
+            return None
+        return GpsMapDatum(text=text.strip())
 
     @cached_property
     def image_direction(self) -> Bearing | None:

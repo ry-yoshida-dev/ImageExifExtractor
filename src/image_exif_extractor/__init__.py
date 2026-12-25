@@ -19,6 +19,7 @@ from .exif import (
     GpsBearingKind,
     GpsBearingReader,
     GpsCoordinateReader,
+    GpsMapDatum,
     JsonValue,
     Orientation,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "GpsBearingKind",
     "GpsBearingReader",
     "GpsCoordinateReader",
+    "GpsMapDatum",
     "HeifSupport",
     "JsonValue",
     "Orientation",
