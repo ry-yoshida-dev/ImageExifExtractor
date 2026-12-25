@@ -157,7 +157,7 @@ class TestRtkAccuracy:
     def test_reads_photos_without_rtk_as_none(self) -> None:
         assert RtkAccuracyReader.from_packet(XmpPacket(text=DJI_ATTRIBUTES)) is None
 
-    def test_reads_a_float_solution_without_a_flag(self) -> None:
+    def test_reads_an_accuracy_without_a_flag(self) -> None:
         packet = XmpPacket(text=DJI_RTK.replace('drone-dji:RtkFlag="50" ', ""))
 
         accuracy = RtkAccuracyReader.from_packet(packet)
