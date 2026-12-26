@@ -7,16 +7,11 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-19T12:20:29.312267Z"
 exclude-newer-span = "P7D"
 
-[[package]]
-name = "array-type"
-version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main#9000dfb88da405c2bff976895afdfff6a76096b4" }
-dependencies = [
-    { name = "numpy" },
-]
+[options.exclude-newer-package]
+units = false
 
 [[package]]
 name = "ast-serialize"
@@ -115,7 +110,7 @@ wheels = [
 [[package]]
 name = "geo-coordinate"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring#5f56ace37b6b4fde463c758d67809596e67a03fc" }
+source = { git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git#e0e0776c6c95d7200548c8bfbc0db3591ffa3ab9" }
 dependencies = [
     { name = "numpy" },
     { name = "pyproj" },
@@ -149,11 +144,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git?rev=auto-refactoring" },
+    { name = "geo-coordinate", git = "https://github.com/ry-yoshida-dev/GeoCoordinate.git" },
     { name = "numpy" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pillow-heif", marker = "extra == 'heif'", specifier = ">=0.18" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring" },
+    { name = "units", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
 ]
 provides-extras = ["heif"]
 
@@ -717,8 +712,8 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#746b067dd27e5e3291d41fac26ef30f8fa4bc28d" }
+source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#f3b9a717ab2d7c86d29135a46e4eff89130e2e7b" }
 dependencies = [
-    { name = "array-type" },
     { name = "numpy" },
+    { name = "typing-extensions" },
 ]
