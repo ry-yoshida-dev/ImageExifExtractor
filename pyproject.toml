@@ -18,7 +18,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git",
+    "geo-coordinate>=0.0.1",
     "numpy",
     "pillow>=11.0",
     "units>=0.1.0",
@@ -68,7 +68,7 @@ pythonpath = ["."]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {units = false,array-type = false}
+exclude-newer-package = {units = false,array-type = false, geo-coordinate = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
@@ -76,3 +76,4 @@ url = "https://ry-yoshida-dev.github.io/python-index/simple/"
 
 [tool.uv.sources]
 units = {index = "ry-yoshida-dev"}
+geo-coordinate = {index = "ry-yoshida-dev"}
