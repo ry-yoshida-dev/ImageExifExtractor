@@ -18,10 +18,10 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git@auto-refactoring",
+    "geo-coordinate>=0.0.1",
     "numpy",
     "pillow>=11.0",
-    "units @ git+https://github.com/ry-yoshida-dev/Units.git@auto-refactoring",
+    "units>=0.1.0",
 ]
 
 [project.urls]
@@ -73,3 +73,7 @@ exclude-newer-package = {units = false,array-type = false, geo-coordinate = fals
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+units = {index = "ry-yoshida-dev"}
+geo-coordinate = {index = "ry-yoshida-dev"}
