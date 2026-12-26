@@ -4,9 +4,10 @@ from functools import cached_property
 from pathlib import Path
 
 from geo_coordinate import Bearing, GeoCoordinate
+from PIL.ExifTags import GPS
 
-from ..xmp import DroneAttitude, DroneAttitudeReader, XmpPacket
-from .gps import GpsBearingKind, GpsBearingReader, GpsCoordinateReader
+from ..xmp import DroneAttitude, DroneAttitudeReader, RtkAccuracy, RtkAccuracyReader, XmpPacket
+from .gps import GpsBearingKind, GpsBearingReader, GpsCoordinateReader, GpsMapDatum
 from .summaries import CameraInfo, CaptureSettings, Orientation
 from .tags import ExifEntry, ExifIFD, ExifJsonConverter, ExifValue, JsonValue
 
@@ -211,6 +212,38 @@ class ExifMetadata:
         return GpsCoordinateReader.from_metadata(self)
 
     @cached_property
+    def gps_map_datum(self) -> GpsMapDatum | None:
+        """
+        Geodetic datum the GPS coordinates are recorded on, as `GPSMapDatum` names it.
+
+        Writers that store the tag as bytes rather than ASCII text are read too, and
+        the NUL padding some writers leave is dropped.
+
+        Returns
+        -------
+        GpsMapDatum | None
+            The datum, or None when the tag is absent or blank.
+
+        Raises
+        ------
+        TypeError
+            If the tag holds neither text nor bytes.
+        """
+        match self.find_value(ExifIFD.GPS, GPS.GPSMapDatum):
+            case None:
+                return None
+            case str() as recorded:
+                text = recorded
+            case bytes() as recorded:
+                text = recorded.decode("utf-8", errors="replace")
+            case value:
+                raise TypeError(
+                    f"Tag GPSMapDatum holds {type(value).__name__}, expected str or bytes"
+                )
+        stripped = text.replace("\x00", "").strip()
+        return GpsMapDatum(text=stripped) if stripped else None
+
+    @cached_property
     def image_direction(self) -> Bearing | None:
         """
         Direction the camera faced when the image was captured.
@@ -239,6 +272,24 @@ class ExifMetadata:
             If a drone property is present but not a finite number.
         """
         return None if self.xmp is None else DroneAttitudeReader.from_packet(self.xmp)
+
+    @cached_property
+    def rtk_accuracy(self) -> RtkAccuracy | None:
+        """
+        Accuracy of the position of an RTK drone's photo, as DJI records it in XMP.
+
+        Returns
+        -------
+        RtkAccuracy | None
+            The standard deviations and solution status, or None when the image carries
+            no XMP or no RTK standard deviations.
+
+        Raises
+        ------
+        ValueError
+            If an RTK property is present but malformed.
+        """
+        return None if self.xmp is None else RtkAccuracyReader.from_packet(self.xmp)
 
     def gps_bearing(self, kind: GpsBearingKind) -> Bearing | None:
         """

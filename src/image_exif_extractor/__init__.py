@@ -19,13 +19,14 @@ from .exif import (
     GpsBearingKind,
     GpsBearingReader,
     GpsCoordinateReader,
+    GpsMapDatum,
     JsonValue,
     Orientation,
 )
 from .extractor import ExifExtractor
 from .heif_support import HeifSupport
 from .writing import ExifUpdate, ExifWriter
-from .xmp import DroneAttitude, DroneAttitudeReader, XmpPacket
+from .xmp import DroneAttitude, DroneAttitudeReader, RtkAccuracy, RtkAccuracyReader, XmpPacket
 
 __all__ = [
     "AltitudeReference",
@@ -43,8 +44,11 @@ __all__ = [
     "GpsBearingKind",
     "GpsBearingReader",
     "GpsCoordinateReader",
+    "GpsMapDatum",
     "HeifSupport",
     "JsonValue",
     "Orientation",
+    "RtkAccuracy",
+    "RtkAccuracyReader",
     "XmpPacket",
 ]

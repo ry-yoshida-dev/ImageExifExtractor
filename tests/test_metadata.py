@@ -3,9 +3,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from geo_coordinate import GeodeticCrs
 from PIL.ExifTags import GPS, Base
 
-from image_exif_extractor import ExifEntry, ExifExtractor, ExifIFD, ExifMetadata, Orientation
+from image_exif_extractor import (
+    ExifEntry,
+    ExifExtractor,
+    ExifIFD,
+    ExifMetadata,
+    GpsMapDatum,
+    Orientation,
+)
 
 
 class TestExifMetadata:
@@ -135,6 +143,55 @@ class TestExifMetadata:
         assert coordinate.latitude.degree == pytest.approx([-33.8688])
         assert coordinate.longitude.degree == pytest.approx([151.2089], abs=1e-4)
         assert coordinate.altitude is None
+
+    @pytest.mark.parametrize(
+        ("text", "crs"),
+        [
+            ("WGS-84", GeodeticCrs.WGS84),
+            (" wgs 84 ", GeodeticCrs.WGS84),
+            ("TOKYO", GeodeticCrs.TOKYO),
+            ("JGD2011", GeodeticCrs.JGD2011),
+            ("jgd-2000", GeodeticCrs.JGD2000),
+            ("WGS 1984", GeodeticCrs.WGS84),
+            ("World Geodetic System 1984", GeodeticCrs.WGS84),
+            ("EPSG:4326", GeodeticCrs.WGS84),
+            ("epsg:6668", GeodeticCrs.JGD2011),
+            ("EPSG:4269", None),
+            ("NAD83", None),
+        ],
+    )
+    def test_reads_the_map_datum(self, text: str, crs: GeodeticCrs | None) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"), entries=(ExifEntry(ExifIFD.GPS, GPS.GPSMapDatum, text),)
+        )
+
+        datum = metadata.gps_map_datum
+
+        assert datum is not None
+        assert datum.text == text.strip()
+        assert datum.geodetic_crs is crs
+
+    def test_reads_a_blank_map_datum_as_none(self) -> None:
+        blank = ExifMetadata(
+            path=Path("image.jpg"), entries=(ExifEntry(ExifIFD.GPS, GPS.GPSMapDatum, "  "),)
+        )
+
+        assert blank.gps_map_datum is None
+        assert ExifMetadata(path=Path("image.jpg"), entries=()).gps_map_datum is None
+        with pytest.raises(ValueError, match="stripped"):
+            GpsMapDatum(text=" WGS-84")
+
+    @pytest.mark.parametrize("value", [b"WGS-84\x00", "WGS-84\x00\x00"])
+    def test_reads_a_map_datum_stored_as_bytes_or_padded(self, value: str | bytes) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"), entries=(ExifEntry(ExifIFD.GPS, GPS.GPSMapDatum, value),)
+        )
+
+        datum = metadata.gps_map_datum
+
+        assert datum is not None
+        assert datum.text == "WGS-84"
+        assert datum.geodetic_crs is GeodeticCrs.WGS84
 
     def test_reads_altitude_without_reference_as_above_sea_level(self) -> None:
         metadata = ExifMetadata(
