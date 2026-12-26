@@ -72,7 +72,7 @@ class CaptureSettings:
             focal_length_in_35mm_film=(
                 None if focal_length_in_35mm_film is None else int(focal_length_in_35mm_film)
             ),
-            captured_at=cls._read_captured_at(metadata),
+            captured_at=metadata.captured_at,
         )
 
     @staticmethod
@@ -106,7 +106,7 @@ class CaptureSettings:
                 raise TypeError(f"Tag ISOSpeedRatings holds {type(value).__name__}, expected int")
 
     @staticmethod
-    def _read_captured_at(metadata: ExifMetadata) -> datetime | None:
+    def read_captured_at(metadata: ExifMetadata) -> datetime | None:
         """
         Read the capture time, falling back to the file modification time tag.
 
@@ -120,6 +120,13 @@ class CaptureSettings:
         datetime | None
             `DateTimeOriginal` when present and known, otherwise `DateTime`,
             or None when neither is present and known.
+
+        Raises
+        ------
+        TypeError
+            If one of the date-time tags holds a non-text value.
+        ValueError
+            If the date-time tags do not follow the Exif format.
         """
         original_text = metadata.find_text(ExifIFD.EXIF, Base.DateTimeOriginal)
         if original_text is not None:

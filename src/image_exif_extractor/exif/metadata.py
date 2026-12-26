@@ -1,5 +1,6 @@
 import math
 from dataclasses import dataclass
+from datetime import datetime
 from functools import cached_property
 from pathlib import Path
 
@@ -22,7 +23,7 @@ class ExifMetadata:
 
     Raw tags are kept as `ExifEntry` items, and common fields are interpreted on
     first access, then cached, through `camera`, `capture_settings`,
-    `gps_coordinate`, `image_direction` and `orientation`.
+    `captured_at`, `gps_coordinate`, `image_direction` and `orientation`.
 
     Attributes
     ----------
@@ -198,6 +199,29 @@ class ExifMetadata:
             The capture settings, with None for each absent field.
         """
         return CaptureSettings.from_metadata(self)
+
+    @cached_property
+    def captured_at(self) -> datetime | None:
+        """
+        Time of capture, read without the exposure settings beside it.
+
+        A malformed exposure setting, which fails `capture_settings` as a whole, leaves
+        the time readable here.
+
+        Returns
+        -------
+        datetime | None
+            When the image was captured, timezone-aware when the offset is known, or
+            None when unrecorded.
+
+        Raises
+        ------
+        TypeError
+            If one of the date-time tags holds a non-text value.
+        ValueError
+            If the date-time tags do not follow the Exif format.
+        """
+        return CaptureSettings.read_captured_at(self)
 
     @cached_property
     def gps_coordinate(self) -> GeoCoordinate | None:

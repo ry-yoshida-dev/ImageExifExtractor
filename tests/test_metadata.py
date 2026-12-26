@@ -253,6 +253,19 @@ class TestExifMetadata:
         with pytest.raises(TypeError, match="Make"):
             _ = metadata.camera
 
+    def test_reads_the_time_beside_a_malformed_setting(self) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.EXIF, Base.DateTimeOriginal, "2024:05:01 12:34:56"),
+                ExifEntry(ExifIFD.EXIF, Base.FocalLengthIn35mmFilm, "ab"),
+            ),
+        )
+
+        assert metadata.captured_at == datetime(2024, 5, 1, 12, 34, 56)
+        with pytest.raises(TypeError, match="FocalLengthIn35mmFilm"):
+            _ = metadata.capture_settings
+
     def test_serializes_to_json(self, exif_image_path: Path) -> None:
         document = ExifExtractor().extract(exif_image_path).to_json_dict()
 
