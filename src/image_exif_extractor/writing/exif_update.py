@@ -17,7 +17,8 @@ class ExifUpdate:
     Attributes
     ----------
     location : GeoCoordinate | None
-        Where the image was captured. Its altitude replaces the recorded one, and a
+        Where the image was captured, on WGS 84, which `GPSMapDatum` is set to name in
+        place of the datum of the former location. Its altitude replaces the recorded one, and a
         location without altitude removes the recorded altitude, which belonged to
         the former location.
     image_direction : Bearing | None

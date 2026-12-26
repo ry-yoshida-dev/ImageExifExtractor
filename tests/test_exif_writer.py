@@ -5,7 +5,7 @@ from typing import Final
 
 import numpy as np
 import pytest
-from geo_coordinate import Altitude, Bearing, GeoCoordinate, NorthReference
+from geo_coordinate import Altitude, Bearing, GeoCoordinate, GeodeticCrs, NorthReference
 from PIL import ExifTags, Image
 from PIL.ExifTags import GPS, Base
 from units import Length, LengthUnit
@@ -165,6 +165,29 @@ class TestExifWriter:
         assert metadata.find_value(ExifIFD.GPS, GPS.GPSMapDatum) == "WGS-84"
         assert thumbnail_of(written.read_bytes()) == thumbnail_bytes()
 
+    @pytest.mark.parametrize("recorded", ["TOKYO", None])
+    def test_names_the_datum_of_the_location_written(
+        self, tmp_path: Path, recorded: str | None
+    ) -> None:
+        source = self._jpeg_on_datum(tmp_path, recorded)
+
+        written = ExifWriter().write(source, ExifUpdate(location=TOKYO_STATION))
+
+        datum = ExifExtractor().extract(written).gps_map_datum
+        assert datum is not None
+        assert datum.geodetic_crs is GeodeticCrs.WGS84
+
+    def test_keeps_the_datum_of_a_location_it_does_not_write(self, tmp_path: Path) -> None:
+        source = self._jpeg_on_datum(tmp_path, "TOKYO")
+
+        written = ExifWriter().write(
+            source, ExifUpdate(image_direction=Bearing.from_degrees(270.0))
+        )
+
+        datum = ExifExtractor().extract(written).gps_map_datum
+        assert datum is not None
+        assert datum.geodetic_crs is GeodeticCrs.TOKYO
+
     def test_replaces_and_removes_the_altitude_of_the_former_location(
         self, tagged_jpeg: Path, tmp_path: Path
     ) -> None:
@@ -279,6 +302,20 @@ class TestExifWriter:
     def test_rejects_an_update_setting_nothing(self) -> None:
         with pytest.raises(ValueError, match="at least one field"):
             ExifUpdate()
+
+    @staticmethod
+    def _jpeg_on_datum(directory: Path, datum: str | None) -> Path:
+        exif = Image.Exif()
+        gps_ifd = exif.get_ifd(ExifTags.IFD.GPSInfo)
+        gps_ifd[GPS.GPSLatitudeRef] = "N"
+        gps_ifd[GPS.GPSLatitude] = (35.0, 41.0, 15.0)
+        gps_ifd[GPS.GPSLongitudeRef] = "E"
+        gps_ifd[GPS.GPSLongitude] = (139.0, 45.0, 0.0)
+        if datum is not None:
+            gps_ifd[GPS.GPSMapDatum] = datum
+        path = directory / "on_datum.jpg"
+        path.write_bytes(jpeg_bytes(exif))
+        return path
 
     @staticmethod
     def _plain_jpeg(directory: Path) -> Path:

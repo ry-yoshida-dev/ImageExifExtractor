@@ -11,6 +11,7 @@ from .tiff_block import TiffBlock
 from .tiff_directory import TiffDirectory
 
 GPS_VERSION: Final[tuple[int, ...]] = (2, 3, 0, 0)
+WGS84_MAP_DATUM: Final[str] = "WGS-84"
 SECONDS_DENOMINATOR: Final[int] = 10_000
 SECONDS_PER_DEGREE: Final[int] = 3_600
 SECONDS_PER_MINUTE: Final[int] = 60
@@ -88,6 +89,7 @@ class ExifUpdateApplier:
                 )
             )
             .with_entry(block.rational_entry(int(GPS.GPSLongitude), self._sexagesimal(longitude)))
+            .with_entry(block.text_entry(int(GPS.GPSMapDatum), WGS84_MAP_DATUM))
         )
         if location.altitude is None:
             return gps.without(int(GPS.GPSAltitudeRef), int(GPS.GPSAltitude))

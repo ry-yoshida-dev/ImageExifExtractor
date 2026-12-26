@@ -53,7 +53,7 @@ for metadata in extractor.extract_all(sorted(glob.glob("photos/*.jpg"))):
     print(metadata.path, metadata.gps_coordinate)
 ```
 
-Write a new location and direction into a JPEG file, keeping everything else byte for byte:
+Write a new location, on WGS 84, and direction into a JPEG file, keeping everything else byte for byte:
 
 ```python
 from geo_coordinate import Bearing, GeoCoordinate, NorthReference
