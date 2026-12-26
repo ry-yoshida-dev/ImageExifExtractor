@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image-exif-extractor"
-version = "0.0.1"
+version = "0.0.2"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
@@ -68,3 +68,8 @@ pythonpath = ["."]
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {units = false,array-type = false, geo-coordinate = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
