@@ -21,7 +21,7 @@ dependencies = [
     "geo-coordinate @ git+https://github.com/ry-yoshida-dev/GeoCoordinate.git",
     "numpy",
     "pillow>=11.0",
-    "units @ git+https://github.com/ry-yoshida-dev/Units.git",
+    "units>=0.1.0",
 ]
 
 [project.urls]
@@ -68,3 +68,12 @@ pythonpath = ["."]
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {units = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+explicit = true
+
+[tool.uv.sources]
+units = {index = "ry-yoshida-dev"}

@@ -7,8 +7,11 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-06T02:46:12.939247Z"
+exclude-newer = "2026-12-19T12:20:29.312267Z"
 exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+units = false
 
 [[package]]
 name = "ast-serialize"
@@ -145,7 +148,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pillow-heif", marker = "extra == 'heif'", specifier = ">=0.18" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git" },
+    { name = "units", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
 ]
 provides-extras = ["heif"]
 
