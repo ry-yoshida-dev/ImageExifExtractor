@@ -68,12 +68,11 @@ pythonpath = ["."]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {units = false}
+exclude-newer-package = {units = false,array-type = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
-explicit = true
 
 [tool.uv.sources]
 units = {index = "ry-yoshida-dev"}
