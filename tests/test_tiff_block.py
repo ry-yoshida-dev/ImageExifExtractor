@@ -64,6 +64,8 @@ class TestTiffBlock:
 
         offset = block.append_directory(directory)
 
+        assert [entry.field_type for entry in directory.entries] == [1, 3, 4]
+
         assert block.read_directory(offset) == directory
         assert block.pointer_of(directory, 9) == 1234
         assert block.pointer_of(directory, 8) is None

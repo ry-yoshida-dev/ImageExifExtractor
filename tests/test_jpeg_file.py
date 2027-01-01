@@ -29,8 +29,9 @@ class TestJpegFile:
         assert [segment.marker for segment in jpeg.segments] == [0x01, 0xFE]
         assert jpeg.to_bytes() == data
 
-    def test_skips_fill_bytes_before_a_marker(self) -> None:
-        jpeg = JpegFile.parse(START_OF_IMAGE + b"\xff\xff" + COMMENT + SCAN)
+    @pytest.mark.parametrize("fill_count", [1, 2])
+    def test_skips_fill_bytes_before_a_marker(self, fill_count: int) -> None:
+        jpeg = JpegFile.parse(START_OF_IMAGE + b"\xff" * fill_count + COMMENT + SCAN)
 
         assert jpeg.to_bytes() == START_OF_IMAGE + COMMENT + SCAN
 
