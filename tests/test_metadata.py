@@ -11,6 +11,7 @@ from image_exif_extractor import (
     ExifExtractor,
     ExifIFD,
     ExifMetadata,
+    ExifValue,
     GpsMapDatum,
     Orientation,
 )
@@ -265,6 +266,75 @@ class TestExifMetadata:
         assert metadata.captured_at == datetime(2024, 5, 1, 12, 34, 56)
         with pytest.raises(TypeError, match="FocalLengthIn35mmFilm"):
             _ = metadata.capture_settings
+
+    def test_rejects_longitude_without_reference(self) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitudeRef, "N"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitude, 35.0),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLongitude, 139.0),
+            ),
+        )
+
+        with pytest.raises(ValueError, match="GPSLongitudeRef"):
+            _ = metadata.gps_coordinate
+
+    @pytest.mark.parametrize("value", ["35", (35.0, 40.0), (35.0, "40", 0.0)])
+    def test_rejects_angles_that_are_no_triple_of_numbers(self, value: ExifValue) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitudeRef, "N"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitude, value),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLongitudeRef, "E"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLongitude, 139.0),
+            ),
+        )
+
+        with pytest.raises(ValueError, match="degrees, minutes, seconds"):
+            _ = metadata.gps_coordinate
+
+    def test_reads_a_latitude_alone_as_no_location(self) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"), entries=(ExifEntry(ExifIFD.GPS, GPS.GPSLatitude, 35.0),)
+        )
+
+        assert metadata.gps_coordinate is None
+
+    def test_replaces_an_unknown_original_time_by_the_modification_time(self) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.EXIF, Base.DateTimeOriginal, "0000:00:00 00:00:00"),
+                ExifEntry(ExifIFD.EXIF, Base.OffsetTimeOriginal, "+09:00"),
+                ExifEntry(ExifIFD.EXIF, Base.SubsecTimeOriginal, "9"),
+                ExifEntry(ExifIFD.BASE, Base.DateTime, "2024:05:02 08:00:00"),
+                ExifEntry(ExifIFD.EXIF, Base.OffsetTime, "-03:30"),
+                ExifEntry(ExifIFD.EXIF, Base.SubsecTime, "05"),
+            ),
+        )
+
+        assert metadata.captured_at == datetime(
+            2024, 5, 2, 8, 0, 0, 50000, tzinfo=timezone(-timedelta(hours=3, minutes=30))
+        )
+
+    def test_names_the_tag_holding_a_wrong_type(self) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.BASE, Base.Orientation, "6"),
+                ExifEntry(ExifIFD.EXIF, Base.ISOSpeedRatings, "400"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSMapDatum, 84),
+            ),
+        )
+
+        with pytest.raises(TypeError, match="Orientation"):
+            _ = metadata.orientation
+        with pytest.raises(TypeError, match="ISOSpeedRatings"):
+            _ = metadata.capture_settings
+        with pytest.raises(TypeError, match="GPSMapDatum"):
+            _ = metadata.gps_map_datum
 
     def test_serializes_to_json(self, exif_image_path: Path) -> None:
         document = ExifExtractor().extract(exif_image_path).to_json_dict()
