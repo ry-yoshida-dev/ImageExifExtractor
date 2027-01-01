@@ -60,8 +60,10 @@ class JpegFile:
         while True:
             if position + 2 > len(data) or data[position] != MARKER_PREFIX:
                 raise ValueError(f"Expected a JPEG marker at byte {position}")
-            while position + 1 < len(data) and data[position + 1] == MARKER_PREFIX:
+            while data[position + 1] == MARKER_PREFIX:
                 position += 1
+                if position + 2 > len(data):
+                    raise ValueError("JPEG file is truncated")
             marker = data[position + 1]
             if marker == START_OF_SCAN_MARKER:
                 return cls(segments=tuple(segments), image_data=data[position:])

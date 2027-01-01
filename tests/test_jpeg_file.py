@@ -47,6 +47,8 @@ class TestJpegFile:
             (b"\xff", "marker"),
             (b"\x00\x00" + SCAN, "marker"),
             (COMMENT, "marker"),
+            (b"\xff\xff", "truncated"),
+            (COMMENT + b"\xff\xff\xff", "truncated"),
             (b"\xff\xfe\x00", "truncated"),
             (COMMENT[:-1], "length"),
             (b"\xff\xfe\x00\x01" + SCAN, "length"),
