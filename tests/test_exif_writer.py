@@ -8,7 +8,7 @@ import pytest
 from geo_coordinate import Altitude, Bearing, GeoCoordinate, GeodeticCrs, NorthReference
 from PIL import ExifTags, Image
 from PIL.ExifTags import GPS, Base
-from units import Length, LengthUnit
+from units import Angle, AngleUnit, Length, LengthUnit
 
 from image_exif_extractor import ExifExtractor, ExifIFD, ExifUpdate, ExifWriter
 from image_exif_extractor.writing import (
@@ -298,6 +298,81 @@ class TestExifWriter:
     def test_rejects_missing_files(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             ExifWriter().write(tmp_path / "missing.jpg", ExifUpdate(location=TOKYO_STATION))
+
+    def test_failed_write_leaves_the_source_as_it_was(self, tmp_path: Path) -> None:
+        source = self._plain_jpeg(tmp_path)
+        full_block = TiffBlock.empty().to_bytes() + bytes(65500)
+        data = JpegFile.parse(source.read_bytes()).with_exif_tiff(full_block).to_bytes()
+        source.write_bytes(data)
+
+        with pytest.raises(ValueError, match="exceeds"):
+            ExifWriter().write(source, ExifUpdate(location=TOKYO_STATION))
+
+        assert source.read_bytes() == data
+        assert list(tmp_path.iterdir()) == [source]
+
+    def test_rejects_an_exif_block_pointing_outside_itself(self, tmp_path: Path) -> None:
+        source = self._plain_jpeg(tmp_path)
+        block = TiffBlock.empty()
+        pointer = block.pointer_entry(int(ExifTags.IFD.GPSInfo), 50000)
+        block.set_ifd0_offset(block.append_directory(TiffDirectory(entries=(pointer,))))
+        jpeg = JpegFile.parse(source.read_bytes()).with_exif_tiff(block.to_bytes())
+
+        with pytest.raises(ValueError, match="outside"):
+            ExifWriter().update_bytes(jpeg.to_bytes(), ExifUpdate(location=TOKYO_STATION))
+
+    def test_carries_rounded_seconds_into_the_degrees(self, tmp_path: Path) -> None:
+        almost = GeoCoordinate.from_degrees(9.9999999999, -19.9999999999)
+
+        written = ExifWriter().write(self._plain_jpeg(tmp_path), ExifUpdate(location=almost))
+
+        metadata = ExifExtractor().extract(written)
+        assert metadata.find_value(ExifIFD.GPS, GPS.GPSLatitude) == (10.0, 0.0, 0.0)
+        assert metadata.find_value(ExifIFD.GPS, GPS.GPSLongitude) == (20.0, 0.0, 0.0)
+        assert metadata.find_value(ExifIFD.GPS, GPS.GPSLongitudeRef) == "W"
+
+    def test_writes_a_direction_rounded_to_a_full_turn_as_north(self, tmp_path: Path) -> None:
+        written = ExifWriter().write(
+            self._plain_jpeg(tmp_path),
+            ExifUpdate(image_direction=Bearing.from_degrees(359.999)),
+        )
+
+        metadata = ExifExtractor().extract(written)
+        assert metadata.find_value(ExifIFD.GPS, GPS.GPSImgDirection) == 0.0
+
+    def test_writes_offsets_west_of_greenwich(self, tmp_path: Path) -> None:
+        captured_at = datetime(2024, 5, 1, tzinfo=timezone(-timedelta(hours=3, minutes=30)))
+
+        written = ExifWriter().write(
+            self._plain_jpeg(tmp_path), ExifUpdate(captured_at=captured_at)
+        )
+
+        metadata = ExifExtractor().extract(written)
+        assert metadata.find_value(ExifIFD.EXIF, Base.OffsetTimeOriginal) == "-03:30"
+
+    def test_keeps_the_recorded_gps_version(self, tmp_path: Path) -> None:
+        exif = Image.Exif()
+        exif.get_ifd(ExifTags.IFD.GPSInfo)[GPS.GPSVersionID] = b"\x02\x02\x00\x00"
+        source = tmp_path / "version.jpg"
+        source.write_bytes(jpeg_bytes(exif))
+
+        kept = ExifWriter().write(source, ExifUpdate(location=TOKYO_STATION))
+        added = ExifWriter().write(self._plain_jpeg(tmp_path), ExifUpdate(location=TOKYO_STATION))
+
+        versions = [
+            ExifExtractor().extract(path).find_value(ExifIFD.GPS, GPS.GPSVersionID)
+            for path in (kept, added)
+        ]
+        assert versions == [b"\x02\x02\x00\x00", b"\x02\x03\x00\x00"]
+
+    def test_rejects_an_update_of_several_directions(self) -> None:
+        directions = Bearing(
+            angle=Angle(value=np.array([1.0, 2.0]), unit=AngleUnit.DEGREE),
+            reference=NorthReference.TRUE,
+        )
+
+        with pytest.raises(ValueError, match="one bearing"):
+            ExifUpdate(image_direction=directions)
 
     def test_rejects_an_update_setting_nothing(self) -> None:
         with pytest.raises(ValueError, match="at least one field"):

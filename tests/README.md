@@ -21,7 +21,9 @@ Pytest suite for `image_exif_extractor`. Fixtures in `conftest.py` write small i
 | [test_export_exif_csv.py](./test_export_exif_csv.py) | CSV export of a directory by `utils/export_exif_csv.py` |
 | [test_gps_bearing.py](./test_gps_bearing.py) | Reading of GPS directions and their north reference into a `Bearing` |
 | [test_xmp.py](./test_xmp.py) | Property lookups of `XmpPacket` and the `DroneAttitude` and `RtkAccuracy` read from DJI XMP |
-| [test_exif_writer.py](./test_exif_writer.py) | Lossless writing of location, direction and time of capture into JPEG files, and the TIFF and JPEG structures it edits |
+| [test_exif_writer.py](./test_exif_writer.py) | Lossless writing of location, direction and time of capture into JPEG files, and the files it refuses |
+| [test_jpeg_file.py](./test_jpeg_file.py) | Splitting of JPEG headers into `JpegSegment`s, broken headers and the place of the Exif segment |
+| [test_tiff_block.py](./test_tiff_block.py) | Reading and appending of TIFF directories and entries in `TiffBlock`, and the blocks it rejects |
 
 ## Examples
 

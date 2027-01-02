@@ -52,6 +52,18 @@ class TestXmpPacket:
         assert undeclared.find_number("drone-dji:RelativeAltitude") == pytest.approx(1.5)
         assert XmpPacket(text=DJI_ATTRIBUTES).find_text("other:RelativeAltitude") is None
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("<rdf:Description a:b=' x ' a:c=\"y\"/>", "x"),
+            ('<a:b xml:lang="en">\n x \n</a:b>', "x"),
+            ('<rdf:Description a:b=" "/>', None),
+            ("<a:b></a:b>", None),
+        ],
+    )
+    def test_strips_values_of_every_form(self, text: str, expected: str | None) -> None:
+        assert XmpPacket(text=text).find_text("a:b") == expected
+
     def test_reads_absent_properties_as_none(self) -> None:
         assert XmpPacket(text=DJI_ATTRIBUTES).find_number("drone-dji:Missing") is None
 
@@ -168,6 +180,12 @@ class TestRtkAccuracy:
 
     def test_reads_zero_standard_deviations_as_none(self) -> None:
         packet = XmpPacket(text=DJI_RTK.replace("0.01567", "0.00000").replace('"50"', '"0"'))
+
+        assert RtkAccuracyReader.from_packet(packet) is None
+
+    @pytest.mark.parametrize("name", ["RtkStdLat", "RtkStdLon", "RtkStdHgt"])
+    def test_reads_an_incomplete_accuracy_as_none(self, name: str) -> None:
+        packet = XmpPacket(text=DJI_RTK.replace(name, "Other"))
 
         assert RtkAccuracyReader.from_packet(packet) is None
 

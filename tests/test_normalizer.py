@@ -24,6 +24,9 @@ class TestExifValueNormalizer:
 
         assert normalized == (0.5, (3, b"a"))
 
+    def test_converts_booleans_to_integers(self) -> None:
+        assert type(ExifValueNormalizer.normalize(True)) is int
+
     def test_rejects_unsupported_type(self) -> None:
         with pytest.raises(TypeError, match="dict"):
             ExifValueNormalizer.normalize({1: 2})
