@@ -12,7 +12,8 @@ class ExifUpdate:
     The fields to set in the Exif block of an image; fields left None are kept.
 
     Latitudes and longitudes are written to a ten-thousandth of an arcsecond, about
-    3 mm, and directions and altitudes to a hundredth.
+    3 mm, and directions and altitudes to a hundredth. The field of the altitude holds
+    up to 42,949,672.95 m, and writing one beyond it fails.
 
     Attributes
     ----------

@@ -51,6 +51,17 @@ class TestTiffBlock:
         assert following == TiffEntry(3, 5, 1, struct.pack(">I", 20))
         assert block.to_bytes()[14:] == b"abcd\x00\x00" + struct.pack(">II", 1, 2)
 
+    @pytest.mark.parametrize("value", [(1 << 32, 1), (1, 1 << 32), (-1, 1), (1, -1)])
+    def test_rejects_rationals_beyond_32_bits_leaving_the_block_as_it_was(
+        self, value: tuple[int, int]
+    ) -> None:
+        block = TiffBlock.empty()
+
+        with pytest.raises(ValueError, match="32 bits"):
+            block.rational_entry(3, ((1, 2), value))
+
+        assert block.to_bytes() == TiffBlock.empty().to_bytes()
+
     def test_appended_directory_is_read_back(self) -> None:
         block = TiffBlock.empty(ByteOrder.LITTLE_ENDIAN)
         directory = TiffDirectory(

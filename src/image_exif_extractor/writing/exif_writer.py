@@ -64,8 +64,9 @@ class ExifWriter:
         FileNotFoundError
             If `source` is not an existing file.
         ValueError
-            If `source` is not a JPEG file, holds a malformed Exif block, or the
-            updated block does not fit in one segment of 64 KB.
+            If `source` is not a JPEG file, holds a malformed Exif block, the
+            altitude does not fit in its field, or the updated block does not fit in
+            one segment of 64 KB.
         """
         source_path = Path(source)
         if not source_path.is_file():
@@ -99,8 +100,9 @@ class ExifWriter:
         Raises
         ------
         ValueError
-            If `data` is not a JPEG file, holds a malformed Exif block, or the
-            updated block does not fit in one segment of 64 KB.
+            If `data` is not a JPEG file, holds a malformed Exif block, the
+            altitude does not fit in its field, or the updated block does not fit in
+            one segment of 64 KB.
         """
         jpeg = JpegFile.parse(data)
         tiff = jpeg.exif_tiff

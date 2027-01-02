@@ -44,7 +44,8 @@ class ExifUpdateApplier:
         Raises
         ------
         ValueError
-            If the block holds a malformed directory.
+            If the block holds a malformed directory, or the altitude does not fit in
+            its field.
         """
         ifd0 = block.read_directory(block.ifd0_offset)
         if update.location is not None or update.image_direction is not None:

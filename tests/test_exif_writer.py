@@ -213,6 +213,28 @@ class TestExifWriter:
         assert replaced is not None
         assert replaced.altitude is None
 
+    @pytest.mark.parametrize("meter", [42_949_672.95, -42_949_672.95])
+    def test_writes_the_highest_altitude_its_field_holds(
+        self, tagged_jpeg: Path, meter: float
+    ) -> None:
+        written = ExifWriter().write(tagged_jpeg, ExifUpdate(location=self._at_altitude(meter)))
+
+        coordinate = ExifExtractor().extract(written).gps_coordinate
+        assert coordinate is not None
+        assert coordinate.altitude is not None
+        assert coordinate.altitude.meter == pytest.approx([meter])
+
+    @pytest.mark.parametrize("meter", [42_949_672.96, -42_949_672.96, 4_294_967_295.0])
+    def test_rejects_an_altitude_its_field_cannot_hold(
+        self, tagged_jpeg: Path, meter: float
+    ) -> None:
+        data = tagged_jpeg.read_bytes()
+
+        with pytest.raises(ValueError, match="32 bits"):
+            ExifWriter().write(tagged_jpeg, ExifUpdate(location=self._at_altitude(meter)))
+
+        assert tagged_jpeg.read_bytes() == data
+
     def test_writes_time_of_capture_with_its_offset(
         self, tagged_jpeg: Path, tmp_path: Path
     ) -> None:
@@ -391,6 +413,11 @@ class TestExifWriter:
         path = directory / "on_datum.jpg"
         path.write_bytes(jpeg_bytes(exif))
         return path
+
+    @staticmethod
+    def _at_altitude(meter: float) -> GeoCoordinate:
+        altitude = Altitude(value=np.array([meter]), unit=LengthUnit.M)
+        return GeoCoordinate.from_degrees(35.681236, 139.767125, altitude)
 
     @staticmethod
     def _plain_jpeg(directory: Path) -> Path:

@@ -13,7 +13,8 @@ TIFF_MAGIC: Final[int] = 42
 ENTRY_SIZE: Final[int] = 12
 WORD_SIZE: Final[int] = 2
 IFD0_OFFSET_POSITION: Final[int] = 4
-MAXIMUM_OFFSET: Final[int] = 0xFFFFFFFF
+MAXIMUM_LONG: Final[int] = 0xFFFFFFFF
+MAXIMUM_OFFSET: Final[int] = MAXIMUM_LONG
 
 
 class TiffBlock:
@@ -255,7 +256,14 @@ class TiffBlock:
         -------
         TiffEntry
             A `RATIONAL` entry.
+
+        Raises
+        ------
+        ValueError
+            If a numerator or denominator does not fit in 32 bits.
         """
+        if not all(0 <= part <= MAXIMUM_LONG for value in values for part in value):
+            raise ValueError(f"Rationals of tag {tag} do not fit in 32 bits: {values}")
         data = b"".join(self._pack("II", *value) for value in values)
         return self.entry(tag, TiffFieldType.RATIONAL, len(values), data)
 
