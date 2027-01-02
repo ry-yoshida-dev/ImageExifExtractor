@@ -12,4 +12,4 @@ Interpretation of the GPS directory into a [`GeoCoordinate`](https://github.com/
 | [bearing_reader.py](./bearing_reader.py) | `GpsBearingReader`, which reads one direction of an `ExifMetadata` into a `Bearing` |
 | [gps_bearing_kind.py](./gps_bearing_kind.py) | `GpsBearingKind` enum of the directions recorded: faced (`GPSImgDirection`), moved in (`GPSTrack`) and to the destination (`GPSDestBearing`), with their reference tags |
 | [map_datum.py](./map_datum.py) | `GpsMapDatum`, the text of `GPSMapDatum` and the `GeodeticCrs` it names |
-| [altitude_reference.py](./altitude_reference.py) | `AltitudeReference` enum (`ABOVE_SEA_LEVEL` / `BELOW_SEA_LEVEL`) of `GPSAltitudeRef` |
+| [altitude_reference.py](./altitude_reference.py) | `AltitudeReference` enum of `GPSAltitudeRef`: `ABOVE_SEA_LEVEL` / `BELOW_SEA_LEVEL`, and `POSITIVE_SEA_LEVEL` / `NEGATIVE_SEA_LEVEL` of Exif 3.0 |

@@ -1,4 +1,5 @@
 import json
+import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -211,6 +212,70 @@ class TestExifMetadata:
         assert coordinate is not None
         assert coordinate.altitude is not None
         assert coordinate.altitude.meter == pytest.approx([12.5])
+
+    @pytest.mark.parametrize(
+        ("altitude", "reference", "expected"),
+        [
+            (12.5, 2, 12.5),
+            (12.5, b"\x03", -12.5),
+            (12.5, 4, None),
+            (12.5, "0", None),
+            (12.5, b"\x00\x00", None),
+            ("12.5", 0, None),
+            (math.inf, 0, None),
+        ],
+    )
+    def test_keeps_the_position_whatever_the_altitude_holds(
+        self, altitude: ExifValue, reference: ExifValue, expected: float | None
+    ) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitudeRef, "N"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLatitude, 35.5),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLongitudeRef, "E"),
+                ExifEntry(ExifIFD.GPS, GPS.GPSLongitude, 139.5),
+                ExifEntry(ExifIFD.GPS, GPS.GPSAltitudeRef, reference),
+                ExifEntry(ExifIFD.GPS, GPS.GPSAltitude, altitude),
+            ),
+        )
+
+        coordinate = metadata.gps_coordinate
+
+        assert coordinate is not None
+        assert coordinate.latitude.degree == pytest.approx([35.5])
+        assert coordinate.longitude.degree == pytest.approx([139.5])
+        if expected is None:
+            assert coordinate.altitude is None
+        else:
+            assert coordinate.altitude is not None
+            assert coordinate.altitude.meter == pytest.approx([expected])
+
+    @pytest.mark.parametrize(
+        ("date_time_tag", "ifd", "offset_tag", "subsecond_tag"),
+        [
+            (
+                Base.DateTimeOriginal,
+                ExifIFD.EXIF,
+                Base.OffsetTimeOriginal,
+                Base.SubsecTimeOriginal,
+            ),
+            (Base.DateTime, ExifIFD.BASE, Base.OffsetTime, Base.SubsecTime),
+        ],
+    )
+    def test_keeps_the_time_beside_an_unreadable_offset_and_subsecond(
+        self, date_time_tag: Base, ifd: ExifIFD, offset_tag: Base, subsecond_tag: Base
+    ) -> None:
+        metadata = ExifMetadata(
+            path=Path("image.jpg"),
+            entries=(
+                ExifEntry(ifd, date_time_tag, "2024:05:01 12:34:56"),
+                ExifEntry(ExifIFD.EXIF, offset_tag, "JST"),
+                ExifEntry(ExifIFD.EXIF, subsecond_tag, 25),
+            ),
+        )
+
+        assert metadata.captured_at == datetime(2024, 5, 1, 12, 34, 56)
 
     def test_carries_non_canonical_components(self) -> None:
         metadata = ExifMetadata(

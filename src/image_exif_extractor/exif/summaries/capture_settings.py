@@ -61,7 +61,7 @@ class CaptureSettings:
         TypeError
             If one of the tags holds a value of an unexpected type.
         ValueError
-            If the date-time tags do not follow the Exif format.
+            If `DateTimeOriginal` or `DateTime` does not follow the Exif format.
         """
         focal_length_in_35mm_film = metadata.find_number(ExifIFD.EXIF, Base.FocalLengthIn35mmFilm)
         return cls(
@@ -119,21 +119,22 @@ class CaptureSettings:
         -------
         datetime | None
             `DateTimeOriginal` when present and known, otherwise `DateTime`,
-            or None when neither is present and known.
+            or None when neither is present and known. An offset or a sub-second
+            fraction that cannot be read is left out.
 
         Raises
         ------
         TypeError
-            If one of the date-time tags holds a non-text value.
+            If `DateTimeOriginal` or `DateTime` holds a non-text value.
         ValueError
-            If the date-time tags do not follow the Exif format.
+            If `DateTimeOriginal` or `DateTime` does not follow the Exif format.
         """
         original_text = metadata.find_text(ExifIFD.EXIF, Base.DateTimeOriginal)
         if original_text is not None:
             original = ExifDateTimeParser.parse(
                 date_time_text=original_text,
-                offset_text=metadata.find_text(ExifIFD.EXIF, Base.OffsetTimeOriginal),
-                subsecond_text=metadata.find_text(ExifIFD.EXIF, Base.SubsecTimeOriginal),
+                offset=metadata.find_value(ExifIFD.EXIF, Base.OffsetTimeOriginal),
+                subsecond=metadata.find_value(ExifIFD.EXIF, Base.SubsecTimeOriginal),
             )
             if original is not None:
                 return original
@@ -143,6 +144,6 @@ class CaptureSettings:
             return None
         return ExifDateTimeParser.parse(
             date_time_text=modified_text,
-            offset_text=metadata.find_text(ExifIFD.EXIF, Base.OffsetTime),
-            subsecond_text=metadata.find_text(ExifIFD.EXIF, Base.SubsecTime),
+            offset=metadata.find_value(ExifIFD.EXIF, Base.OffsetTime),
+            subsecond=metadata.find_value(ExifIFD.EXIF, Base.SubsecTime),
         )

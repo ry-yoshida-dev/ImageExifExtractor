@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from image_exif_extractor.exif.summaries import ExifDateTimeParser
+from image_exif_extractor.exif.tags import ExifValue
 
 
 class TestExifDateTimeParser:
@@ -28,19 +29,18 @@ class TestExifDateTimeParser:
     def test_treats_unknown_as_absent(self, text: str) -> None:
         assert ExifDateTimeParser.parse(text, None, None) is None
 
-    @pytest.mark.parametrize(
-        ("date_time_text", "offset_text", "subsecond_text"),
-        [
-            ("2024-05-01 12:34:56", None, None),
-            ("2024:05:01 12:34:56", "JST", None),
-            ("2024:05:01 12:34:56", None, "1a"),
-        ],
-    )
-    def test_rejects_malformed_text(
-        self,
-        date_time_text: str,
-        offset_text: str | None,
-        subsecond_text: str | None,
-    ) -> None:
+    @pytest.mark.parametrize("offset", ["JST", "+25:00", b"+09:00", 9])
+    def test_drops_only_an_unreadable_offset(self, offset: ExifValue) -> None:
+        parsed = ExifDateTimeParser.parse("2024:05:01 12:34:56", offset, "25")
+
+        assert parsed == datetime(2024, 5, 1, 12, 34, 56, 250000)
+
+    @pytest.mark.parametrize("subsecond", ["1a", "", "²", b"25", 25])
+    def test_drops_only_an_unreadable_subsecond(self, subsecond: ExifValue) -> None:
+        parsed = ExifDateTimeParser.parse("2024:05:01 12:34:56", "+09:00", subsecond)
+
+        assert parsed == datetime(2024, 5, 1, 12, 34, 56, tzinfo=timezone(timedelta(hours=9)))
+
+    def test_rejects_malformed_date_time(self) -> None:
         with pytest.raises(ValueError):
-            ExifDateTimeParser.parse(date_time_text, offset_text, subsecond_text)
+            ExifDateTimeParser.parse("2024-05-01 12:34:56", None, None)

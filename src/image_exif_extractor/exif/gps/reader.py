@@ -24,7 +24,8 @@ class GpsCoordinateReader:
     with a separate sea level reference. Both are combined into signed values.
     Non-canonical components, such as fractional minutes with zero seconds,
     are carried into canonical form, and a missing `GPSAltitudeRef` means
-    above sea level, as the Exif specification defines.
+    above sea level, as the Exif specification defines. An altitude that cannot
+    be read is left out, so that it does not take the position with it.
     """
 
     @classmethod
@@ -41,15 +42,16 @@ class GpsCoordinateReader:
         -------
         GeoCoordinate | None
             A single coordinate, or None when latitude or longitude is absent
-            or undefined (a rational with a zero denominator).
+            or undefined (a rational with a zero denominator). Its altitude is
+            None when absent, undefined or malformed.
 
         Raises
         ------
         ValueError
-            If a coordinate is present without its hemisphere reference, or a
-            tag holds a malformed value.
+            If a latitude or longitude is present without its hemisphere
+            reference, or holds a malformed value.
         TypeError
-            If a tag holds a value of an unexpected type.
+            If a hemisphere reference holds a value of an unexpected type.
         """
         latitude_value = metadata.find_value(ExifIFD.GPS, GPS.GPSLatitude)
         longitude_value = metadata.find_value(ExifIFD.GPS, GPS.GPSLongitude)
@@ -156,20 +158,24 @@ class GpsCoordinateReader:
         Returns
         -------
         Altitude | None
-            A single altitude in meters, or None when it is absent or undefined.
-            An absent sea level reference means above sea level, as the Exif
-            specification defines.
+            A single altitude in meters, or None when it is absent, undefined or
+            malformed. An absent sea level reference means above sea level, as the
+            Exif specification defines, while one that cannot be read leaves the
+            sign unknown, and so the altitude too.
         """
-        height = metadata.find_number(ExifIFD.GPS, GPS.GPSAltitude)
-        if height is None:
+        try:
+            height = metadata.find_number(ExifIFD.GPS, GPS.GPSAltitude)
+            if height is None:
+                return None
+            reference_value = metadata.find_value(ExifIFD.GPS, GPS.GPSAltitudeRef)
+            reference = (
+                AltitudeReference.ABOVE_SEA_LEVEL
+                if reference_value is None
+                else AltitudeReference.from_value(reference_value)
+            )
+            return Altitude.from_magnitude(
+                magnitude=Length(value=np.array([height]), unit=LengthUnit.M),
+                is_below_sea_level=np.array([reference.is_below_sea_level]),
+            )
+        except (TypeError, ValueError):
             return None
-        reference_value = metadata.find_value(ExifIFD.GPS, GPS.GPSAltitudeRef)
-        reference = (
-            AltitudeReference.ABOVE_SEA_LEVEL
-            if reference_value is None
-            else AltitudeReference.from_value(reference_value)
-        )
-        return Altitude.from_magnitude(
-            magnitude=Length(value=np.array([height]), unit=LengthUnit.M),
-            is_below_sea_level=np.array([reference.is_below_sea_level]),
-        )

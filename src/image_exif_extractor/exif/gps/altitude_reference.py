@@ -15,10 +15,16 @@ class AltitudeReference(IntEnum):
         Altitude above sea level.
     BELOW_SEA_LEVEL
         Altitude below sea level.
+    POSITIVE_SEA_LEVEL
+        Positive altitude, which Exif 3.0 states to be measured from sea level.
+    NEGATIVE_SEA_LEVEL
+        Negative altitude, which Exif 3.0 states to be measured from sea level.
     """
 
     ABOVE_SEA_LEVEL = 0
     BELOW_SEA_LEVEL = 1
+    POSITIVE_SEA_LEVEL = 2
+    NEGATIVE_SEA_LEVEL = 3
 
     @property
     def is_below_sea_level(self) -> bool:
@@ -28,12 +34,12 @@ class AltitudeReference(IntEnum):
         Returns
         -------
         bool
-            True for `BELOW_SEA_LEVEL`.
+            True for `BELOW_SEA_LEVEL` and `NEGATIVE_SEA_LEVEL`.
         """
         match self:
-            case AltitudeReference.ABOVE_SEA_LEVEL:
+            case AltitudeReference.ABOVE_SEA_LEVEL | AltitudeReference.POSITIVE_SEA_LEVEL:
                 return False
-            case AltitudeReference.BELOW_SEA_LEVEL:
+            case AltitudeReference.BELOW_SEA_LEVEL | AltitudeReference.NEGATIVE_SEA_LEVEL:
                 return True
 
     @classmethod
@@ -59,7 +65,7 @@ class AltitudeReference(IntEnum):
         TypeError
             If the value is neither an integer nor a single byte.
         ValueError
-            If the value is neither 0 nor 1.
+            If the value is not one of 0 to 3.
         """
         match value:
             case int():

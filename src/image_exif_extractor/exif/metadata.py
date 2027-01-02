@@ -217,9 +217,9 @@ class ExifMetadata:
         Raises
         ------
         TypeError
-            If one of the date-time tags holds a non-text value.
+            If `DateTimeOriginal` or `DateTime` holds a non-text value.
         ValueError
-            If the date-time tags do not follow the Exif format.
+            If `DateTimeOriginal` or `DateTime` does not follow the Exif format.
         """
         return CaptureSettings.read_captured_at(self)
 
@@ -232,6 +232,14 @@ class ExifMetadata:
         -------
         GeoCoordinate | None
             A single coordinate, or None when the image carries no usable location.
+            Its altitude is None when it cannot be read.
+
+        Raises
+        ------
+        TypeError
+            If a hemisphere reference holds a non-text value.
+        ValueError
+            If the latitude or longitude is malformed or lacks its hemisphere.
         """
         return GpsCoordinateReader.from_metadata(self)
 
